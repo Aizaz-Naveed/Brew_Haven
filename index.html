@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brew Haven — Artisanal Roastery &amp; Boutique Cafe</title>
+
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+    <!-- External Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Supabase JS SDK CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <!-- 1. STICKY GLASSMORPHIC NAVIGATION BAR -->
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="#home" class="logo">
+                <span class="logo-mark">☕</span>
+                <div>
+                    Brew Haven
+                    <span class="logo-sub">Artisanal Roastery</span>
+                </div>
+            </a>
+
+            <nav class="nav-links">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#menu" class="nav-link">Craft Menu</a>
+                <a href="#about" class="nav-link">Our Story</a>
+                <a href="#footer" class="nav-link">Hours &amp; Visit</a>
+                <a href="admin.html" class="btn btn-admin">Admin Portal</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 2. HERO SECTION -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <div class="portal-tag">
+                <span class="portal-tag-dot"></span>
+                Single-Origin &bull; Small-Batch Roasted
+            </div>
+
+            <h1>Where Every Cup Is <span>Crafted</span> to Perfection</h1>
+            <p class="hero-subtitle">
+                Experience rich, single-origin arabica beans roasted in-house daily and poured by master baristas. Order ahead for warm pick-up or doorstep delivery.
+            </p>
+
+            <div class="hero-cta-group">
+                <a href="#menu" class="btn btn-explore">Explore Our Menu</a>
+                <a href="#about" class="btn btn-ghost-light">Our Roasting Craft</a>
+            </div>
+
+            <div class="order-mode-wrapper">
+                <span class="order-mode-label">Select Fulfillment Preference</span>
+                <div class="order-options" role="group" aria-label="Order Mode">
+                    <button type="button" class="option-btn active" data-mode="pickup">In-Store Pick Up</button>
+                    <button type="button" class="option-btn" data-mode="delivery">Express Delivery</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. CRAFT HIGHLIGHTS RIBBON -->
+    <div class="highlights-ribbon">
+        <div class="container highlights-grid">
+            <div class="highlight-item">
+                <span class="highlight-icon">✦</span>
+                <span>100% Specialty Grade Arabica</span>
+            </div>
+            <div class="highlight-item">
+                <span class="highlight-icon">✦</span>
+                <span>Roasted Fresh Every Morning</span>
+            </div>
+            <div class="highlight-item">
+                <span class="highlight-icon">✦</span>
+                <span>Ethically Sourced Direct-Trade</span>
+            </div>
+            <div class="highlight-item">
+                <span class="highlight-icon">✦</span>
+                <span>15-Minute Express Barista Pick Up</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. DYNAMIC MENU SECTION -->
+    <section id="menu" class="menu-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow">Curated Offerings</span>
+                <h2>Our Signature Coffee Menu</h2>
+                <p class="subtitle">Handcrafted espresso classics and seasonal pours, brewed fresh to order.</p>
+            </div>
+
+            <!-- Dynamically Populated by Supabase via js/main.js -->
+            <div id="menu-container" class="menu-grid"></div>
+        </div>
+    </section>
+
+    <!-- 5. ABOUT US / HERITAGE SECTION -->
+    <section id="about" class="about-section">
+        <div class="container about-grid">
+            <div class="about-image-frame">
+                <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=85" alt="Barista pouring latte art at Brew Haven">
+            </div>
+            <div class="about-content">
+                <span class="section-eyebrow">Our Philosophy</span>
+                <h2>Born From a Passion for Honest, Unhurried Coffee</h2>
+                <p>
+                    At <strong>Brew Haven</strong>, we believe coffee is more than a morning routine—it is a quiet ritual. Every batch of beans is sourced from high-altitude micro-lots and roasted in small quantities to unlock deep notes of dark cocoa, toasted hazelnut, and caramel.
+                </p>
+                <p>
+                    Whether you are stopping in for an intense morning espresso, settling into our lounge with a velvety cappuccino, or ordering delivery to your desk, every cup is dialled in with precision.
+                </p>
+
+                <div class="about-stats">
+                    <div>
+                        <span class="stat-number">100%</span>
+                        <span class="stat-label">Arabica Micro-Lots</span>
+                    </div>
+                    <div>
+                        <span class="stat-number">92+</span>
+                        <span class="stat-label">Cupping Score</span>
+                    </div>
+                    <div>
+                        <span class="stat-number">Daily</span>
+                        <span class="stat-label">Small-Batch Roast</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. ADMIN LOGIN SECTION -->
+    <section id="admin-login" class="admin-login-section">
+        <div class="login-card">
+            <h2>Admin Portal</h2>
+            <p class="subtitle">Sign in to manage live orders and menu offerings</p>
+
+            <div class="demo-box">
+                <strong>Staff Access Demo:</strong><br>
+                Email: admin@cafe.com<br>
+                Password: 123456
+            </div>
+
+            <form action="admin.html">
+                <div class="form-group">
+                    <label for="admin-email">Admin Email</label>
+                    <input id="admin-email" name="email" type="email" value="admin@cafe.com" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-password">Password</label>
+                    <input id="admin-password" name="password" type="password" value="123456" readonly>
+                </div>
+
+                <a href="admin.html" class="btn btn-login" style="text-align:center; display:block;">Open Admin Sign-In Portal &rarr;</a>
+            </form>
+        </div>
+    </section>
+
+    <!-- 7. PROFESSIONAL FOOTER -->
+    <footer id="footer" class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#home" class="logo">
+                        <span class="logo-mark">☕</span>
+                        <div>
+                            Brew Haven
+                            <span class="logo-sub">Artisanal Roastery</span>
+                        </div>
+                    </a>
+                    <p>
+                        Crafting small-batch specialty coffee in a warm, welcoming space. Visit our flagship espresso bar or order online for pickup and delivery.
+                    </p>
+                    <div class="social-links">
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram">IG</a>
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Facebook">FB</a>
+                        <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="X / Twitter">X</a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Explore</h4>
+                    <ul class="footer-links">
+                        <li><a href="#home">Customer Portal</a></li>
+                        <li><a href="#menu">Signature Menu</a></li>
+                        <li><a href="#about">Our Roastery Story</a></li>
+                        <li><a href="#admin-login">Staff &amp; Admin Portal</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Opening Hours</h4>
+                    <ul class="hours-list">
+                        <li><span>Monday – Thursday</span> <span class="time">7:30 AM – 10:30 PM</span></li>
+                        <li><span>Friday</span> <span class="time">7:30 AM – 11:30 PM</span></li>
+                        <li><span>Saturday – Sunday</span> <span class="time">8:30 AM – 11:30 PM</span></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Flagship Cafe</h4>
+                    <ul class="footer-links">
+                        <li><a href="#footer">Street 14, Block C, Gulberg III</a></li>
+                        <li><a href="tel:+923001234567">+92 300 123 4567</a></li>
+                        <li><a href="mailto:hello@brewhaven.com">hello@brewhaven.com</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 Brew Haven Roastery &amp; Cafe. All rights reserved.</span>
+                <span>Powered by Supabase &bull; Handcrafted with Care</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 8. CHECKOUT MODAL OVERLAY -->
+    <div id="checkout-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">
+        <div class="modal-card">
+            <button type="button" id="close-modal-btn" class="modal-close-btn" aria-label="Close checkout modal">&times;</button>
+
+            <div class="modal-header">
+                <span class="section-eyebrow">Freshly Brewed to Order</span>
+                <h2 id="checkout-modal-title">Complete Your Order</h2>
+            </div>
+
+            <!-- Selected Coffee Item Summary Box -->
+            <div class="selected-item-banner">
+                <div>
+                    <span class="banner-label">Selected Beverage</span>
+                    <h3 id="modal-item-title">Espresso</h3>
+                </div>
+                <div class="banner-price-box">
+                    <span class="banner-label">Unit Price</span>
+                    <span id="modal-unit-price-display" class="banner-price">Rs. 250</span>
+                </div>
+            </div>
+
+            <!-- Checkout Form -->
+            <form id="checkout-form" novalidate>
+                <!-- Hidden technical inputs -->
+                <input type="hidden" id="order-item-id" name="menu_item_id">
+                <input type="hidden" id="order-unit-price-raw" name="unit_price_raw">
+
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label for="order-item-name">Item Name</label>
+                        <input type="text" id="order-item-name" name="item_name" class="input-readonly" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="order-unit-price">Unit Price (PKR)</label>
+                        <input type="text" id="order-unit-price" name="unit_price_formatted" class="input-readonly" readonly>
+                    </div>
+                </div>
+
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label for="order-quantity">Quantity</label>
+                        <input type="number" id="order-quantity" name="quantity" min="1" max="50" value="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="order-type">Order Type</label>
+                        <select id="order-type" name="order_type" required>
+                            <option value="pickup">In-Store Pick Up</option>
+                            <option value="delivery">Express Delivery</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label for="customer-name">Your Full Name <span class="required-star">*</span></label>
+                        <input type="text" id="customer-name" name="customer_name" placeholder="e.g. Aizaz Ahmed" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customer-phone">Phone Number <span class="required-star">*</span></label>
+                        <input type="tel" id="customer-phone" name="customer_phone" placeholder="e.g. 0300 1234567" required>
+                    </div>
+                </div>
+
+                <div id="delivery-address-group" class="form-group hidden">
+                    <label for="delivery-address">Delivery Address <span class="required-star">*</span></label>
+                    <textarea id="delivery-address" name="delivery_address" rows="3" placeholder="House/Apartment #, Street, Sector/Block, Landmark..."></textarea>
+                </div>
+
+                <!-- Live Total Calculation Bar -->
+                <div class="order-total-bar">
+                    <div>
+                        <span class="total-label">Total Payable</span>
+                        <span id="order-summary-caption" class="total-caption">1 &times; Rs. 250</span>
+                    </div>
+                    <span id="order-total-display" class="total-amount">Rs. 250</span>
+                </div>
+
+                <!-- Status / Feedback Banner -->
+                <div id="checkout-feedback" class="checkout-feedback hidden" role="status"></div>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancel-modal-btn" class="btn btn-modal-cancel">Cancel</button>
+                    <button type="submit" id="submit-order-btn" class="btn btn-modal-submit">Confirm &amp; Place Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="js/supabase-config.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
