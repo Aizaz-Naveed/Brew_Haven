@@ -18,6 +18,11 @@ const supabaseClient = window.supabase.createClient(
 // Track the user's selected fulfillment mode from the Hero toggle ('pickup' or 'delivery')
 let selectedOrderMode = 'pickup';
 
+// Local cache for instant category filtering
+let allMenuItems = [];
+let allCategories = [];
+let activeCategoryId = 'all';
+
 // Curated specialty coffee fallback images by drink name (Unsplash)
 const CURATED_COFFEE_IMAGES = {
     espresso: 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=900&q=80',
@@ -61,7 +66,108 @@ function formatPrice(price) {
 }
 
 /**
- * Fetches menu items from Supabase `menu_items` table and renders cards into `#menu-container`.
+ * Renders the dynamic category filter pills above the menu grid
+ */
+function renderCategoryFilters() {
+    const filterBar = document.getElementById('menu-category-filters');
+    if (!filterBar) return;
+
+    const pills = [
+        { id: 'all', name: 'All Offerings' },
+        ...allCategories.map((c) => ({ id: String(c.id), name: c.name }))
+    ];
+
+    filterBar.innerHTML = pills.map((pill) => {
+        const isActive = activeCategoryId === pill.id;
+        return `
+            <button
+                type="button"
+                class="category-pill ${isActive ? 'active' : ''}"
+                data-category-id="${escapeHtml(pill.id)}"
+                role="tab"
+                aria-selected="${isActive ? 'true' : 'false'}"
+            >
+                ${escapeHtml(pill.name)}
+            </button>
+        `;
+    }).join('');
+}
+
+/**
+ * Renders menu cards into `#menu-container` filtered by `activeCategoryId`
+ */
+function renderMenuGrid() {
+    const menuContainer = document.getElementById('menu-container');
+    if (!menuContainer) return;
+
+    const filteredItems = activeCategoryId === 'all'
+        ? allMenuItems
+        : allMenuItems.filter((item) => String(item.category_id || '') === activeCategoryId);
+
+    if (filteredItems.length === 0) {
+        const activeCat = allCategories.find((c) => String(c.id) === activeCategoryId);
+        menuContainer.innerHTML = `
+            <div class="menu-state-box">
+                <h3>${activeCat ? `No Items in "${escapeHtml(activeCat.name)}" Yet` : "Our Roasters Are Preparing Today's Menu"}</h3>
+                <p>${
+                    activeCat
+                        ? 'Try selecting another category or view All Offerings.'
+                        : 'No menu items were found in the database yet. Check back shortly!'
+                }</p>
+            </div>
+        `;
+        return;
+    }
+
+    menuContainer.innerHTML = filteredItems.map((item) => {
+        const imageUrl = resolveItemImage(item);
+        const categoryName = item.categories?.name || 'Signature Pour';
+        const isAvailable = item.is_available !== false;
+        const formattedPrice = formatPrice(item.price);
+
+        return `
+            <article class="menu-card" data-item-id="${escapeHtml(item.id)}">
+                <div class="menu-card-media">
+                    <img
+                        src="${escapeHtml(imageUrl)}"
+                        alt="${escapeHtml(item.name)}"
+                        class="menu-card-img"
+                        loading="lazy"
+                    >
+                    <span class="menu-card-badge">${escapeHtml(categoryName)}</span>
+                </div>
+                <div class="menu-card-body">
+                    <div class="menu-card-header">
+                        <h3>${escapeHtml(item.name)}</h3>
+                        <span class="menu-card-price">${escapeHtml(formattedPrice)}</span>
+                    </div>
+                    <p class="menu-card-desc">
+                        ${escapeHtml(item.description || 'Freshly roasted single-origin coffee prepared to order.')}
+                    </p>
+                    <div class="menu-card-footer">
+                        <span class="availability-pill ${isAvailable ? '' : 'unavailable'}">
+                            <span class="availability-dot"></span>
+                            ${isAvailable ? 'Available Now' : 'Sold Out'}
+                        </span>
+                        <button
+                            type="button"
+                            class="btn-order-item"
+                            data-id="${escapeHtml(item.id)}"
+                            data-name="${escapeHtml(item.name)}"
+                            data-price="${escapeHtml(String(item.price))}"
+                            ${isAvailable ? '' : 'disabled'}
+                        >
+                            ${isAvailable ? 'Order Now' : 'Unavailable'}
+                        </button>
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join('');
+}
+
+/**
+ * Fetches categories and menu items from Supabase and renders both the filter bar and menu cards.
  */
 async function fetchMenuItems() {
     const menuContainer = document.getElementById('menu-container');
@@ -76,70 +182,30 @@ async function fetchMenuItems() {
     `;
 
     try {
-        const { data: items, error } = await supabaseClient
-            .from('menu_items')
-            .select('*, categories(name)')
-            .order('created_at', { ascending: true });
+        const [categoriesResult, itemsResult] = await Promise.all([
+            supabaseClient
+                .from('categories')
+                .select('*')
+                .order('display_order', { ascending: true }),
+            supabaseClient
+                .from('menu_items')
+                .select('*, categories(name)')
+                .order('created_at', { ascending: true })
+        ]);
 
-        if (error) {
-            throw error;
+        if (categoriesResult.error) {
+            console.warn('Could not load categories filter bar:', categoriesResult.error.message);
+        } else {
+            allCategories = categoriesResult.data || [];
+            renderCategoryFilters();
         }
 
-        if (!items || items.length === 0) {
-            menuContainer.innerHTML = `
-                <div class="menu-state-box">
-                    <h3>Our Roasters Are Preparing Today's Menu</h3>
-                    <p>No menu items were found in the database yet. Check back shortly!</p>
-                </div>
-            `;
-            return;
+        if (itemsResult.error) {
+            throw itemsResult.error;
         }
 
-        menuContainer.innerHTML = items.map((item) => {
-            const imageUrl = resolveItemImage(item);
-            const categoryName = item.categories?.name || 'Signature Pour';
-            const isAvailable = item.is_available !== false;
-            const formattedPrice = formatPrice(item.price);
-
-            return `
-                <article class="menu-card" data-item-id="${escapeHtml(item.id)}">
-                    <div class="menu-card-media">
-                        <img
-                            src="${escapeHtml(imageUrl)}"
-                            alt="${escapeHtml(item.name)}"
-                            class="menu-card-img"
-                            loading="lazy"
-                        >
-                        <span class="menu-card-badge">${escapeHtml(categoryName)}</span>
-                    </div>
-                    <div class="menu-card-body">
-                        <div class="menu-card-header">
-                            <h3>${escapeHtml(item.name)}</h3>
-                            <span class="menu-card-price">${escapeHtml(formattedPrice)}</span>
-                        </div>
-                        <p class="menu-card-desc">
-                            ${escapeHtml(item.description || 'Freshly roasted single-origin coffee prepared to order.')}
-                        </p>
-                        <div class="menu-card-footer">
-                            <span class="availability-pill ${isAvailable ? '' : 'unavailable'}">
-                                <span class="availability-dot"></span>
-                                ${isAvailable ? 'Available Now' : 'Sold Out'}
-                            </span>
-                            <button
-                                type="button"
-                                class="btn-order-item"
-                                data-id="${escapeHtml(item.id)}"
-                                data-name="${escapeHtml(item.name)}"
-                                data-price="${escapeHtml(String(item.price))}"
-                                ${isAvailable ? '' : 'disabled'}
-                            >
-                                ${isAvailable ? 'Order Now' : 'Unavailable'}
-                            </button>
-                        </div>
-                    </div>
-                </article>
-            `;
-        }).join('');
+        allMenuItems = itemsResult.data || [];
+        renderMenuGrid();
     } catch (err) {
         console.error('Error fetching menu items from Supabase:', err);
         menuContainer.innerHTML = `
@@ -149,6 +215,24 @@ async function fetchMenuItems() {
             </div>
         `;
     }
+}
+
+/**
+ * Wires up click handling on the dynamic category filter pills
+ */
+function initCategoryFilterClicks() {
+    const filterBar = document.getElementById('menu-category-filters');
+    if (!filterBar) return;
+
+    filterBar.addEventListener('click', (event) => {
+        const pill = event.target.closest('.category-pill');
+        if (!pill) return;
+
+        const selectedId = pill.getAttribute('data-category-id') || 'all';
+        activeCategoryId = selectedId;
+        renderCategoryFilters();
+        renderMenuGrid();
+    });
 }
 
 /**
@@ -468,9 +552,91 @@ function initCheckoutModal() {
     });
 }
 
+/**
+ * Contact Us Form Controller — inserts customer inquiries into Supabase `contact_messages`
+ */
+function initContactForm() {
+    const contactForm = document.getElementById('contact-form');
+    const nameInput = document.getElementById('contact-name');
+    const emailInput = document.getElementById('contact-email');
+    const messageInput = document.getElementById('contact-message');
+    const feedbackEl = document.getElementById('contact-feedback');
+    const submitBtn = document.getElementById('contact-submit-btn');
+
+    if (!contactForm) return;
+
+    function showContactFeedback(msg, type = 'error') {
+        feedbackEl.textContent = msg;
+        feedbackEl.className = `checkout-feedback ${type}`;
+    }
+
+    function clearContactFeedback() {
+        feedbackEl.textContent = '';
+        feedbackEl.className = 'checkout-feedback hidden';
+    }
+
+    contactForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearContactFeedback();
+
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const message = messageInput.value.trim();
+
+        if (!name) {
+            showContactFeedback('Please enter your name.');
+            nameInput.focus();
+            return;
+        }
+
+        if (!email || !email.includes('@')) {
+            showContactFeedback('Please enter a valid email address.');
+            emailInput.focus();
+            return;
+        }
+
+        if (!message) {
+            showContactFeedback('Please enter your message before sending.');
+            messageInput.focus();
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending Message...';
+
+        try {
+            const { error } = await supabaseClient
+                .from('contact_messages')
+                .insert([{ name, email, message, is_read: false }]);
+
+            if (error) {
+                console.error('Supabase contact_messages INSERT error:', error);
+                throw error;
+            }
+
+            showContactFeedback(
+                `Thank you, ${name}! Your message has been sent to our roastery team.`,
+                'success'
+            );
+            contactForm.reset();
+        } catch (err) {
+            console.error('Failed to send contact message:', err);
+            showContactFeedback(
+                `Could not send message: ${err.message || 'Please try again later.'}`,
+                'error'
+            );
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Send Message to Roastery';
+        }
+    });
+}
+
 // Initialize on DOMContentLoaded
 document.addEventListener('DOMContentLoaded', () => {
     initOrderModeToggle();
+    initCategoryFilterClicks();
     initCheckoutModal();
+    initContactForm();
     fetchMenuItems();
 });

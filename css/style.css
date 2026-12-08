@@ -2258,4 +2258,139 @@ img {
     }
 }
 
+/* ==========================================================================
+   14. Storefront Category Filter Pills & Contact Us Section
+   ========================================================================== */
+.category-filter-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: -18px auto 44px;
+}
+
+.category-pill {
+    padding: 10px 24px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid rgba(62, 39, 35, 0.16);
+    background-color: var(--surface);
+    color: var(--espresso);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 10px rgba(62, 39, 35, 0.04);
+}
+
+.category-pill:hover {
+    border-color: var(--caramel);
+    color: var(--espresso-dark);
+    transform: translateY(-2px);
+}
+
+.category-pill.active {
+    background-color: var(--espresso);
+    border-color: var(--espresso);
+    color: var(--cream);
+    box-shadow: 0 8px 20px rgba(62, 39, 35, 0.22);
+}
+
+/* --- Contact Us Section --- */
+.contact-section {
+    padding: 96px 0;
+    background-color: var(--bg-warm);
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 56px;
+    align-items: center;
+}
+
+.contact-info h2 {
+    font-size: clamp(2rem, 3.2vw, 2.75rem);
+    margin-bottom: 18px;
+}
+
+.contact-info > p {
+    color: var(--espresso-muted);
+    font-size: 1.04rem;
+    line-height: 1.8;
+    margin-bottom: 32px;
+}
+
+.contact-details-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.contact-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-soft);
+}
+
+.contact-detail-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--cream-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.contact-detail-item strong {
+    display: block;
+    font-size: 0.96rem;
+    color: var(--espresso);
+}
+
+.contact-detail-item span {
+    font-size: 0.88rem;
+    color: var(--espresso-muted);
+}
+
+.contact-form-card {
+    background: var(--surface);
+    padding: 40px 36px;
+    border-radius: 20px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-hover);
+}
+
+.contact-form-card h3 {
+    font-size: 1.7rem;
+    margin-bottom: 6px;
+}
+
+.contact-form-subtitle {
+    font-size: 0.92rem;
+    color: var(--espresso-muted);
+    margin-bottom: 24px;
+}
+
+@media (max-width: 960px) {
+    .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+
+    .contact-form-card {
+        padding: 30px 22px;
+    }
+}
+
+
 

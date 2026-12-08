@@ -33,6 +33,7 @@
                 <a href="#home" class="nav-link">Home</a>
                 <a href="#menu" class="nav-link">Craft Menu</a>
                 <a href="#about" class="nav-link">Our Story</a>
+                <a href="#contact" class="nav-link">Contact</a>
                 <a href="#footer" class="nav-link">Hours &amp; Visit</a>
                 <a href="admin.html" class="btn btn-admin">Admin Portal</a>
             </nav>
@@ -98,6 +99,13 @@
                 <p class="subtitle">Handcrafted espresso classics and seasonal pours, brewed fresh to order.</p>
             </div>
 
+            <!-- Dynamic Category Filter Pills (Populated from Supabase `categories`) -->
+            <div id="menu-category-filters" class="category-filter-bar" role="tablist" aria-label="Filter menu by category">
+                <button type="button" class="category-pill active" data-category-id="all" role="tab" aria-selected="true">
+                    All Offerings
+                </button>
+            </div>
+
             <!-- Dynamically Populated by Supabase via js/main.js -->
             <div id="menu-container" class="menu-grid"></div>
         </div>
@@ -137,7 +145,72 @@
         </div>
     </section>
 
-    <!-- 6. ADMIN LOGIN SECTION -->
+    <!-- 6. CONTACT US SECTION -->
+    <section id="contact" class="contact-section">
+        <div class="container contact-grid">
+            <div class="contact-info">
+                <span class="section-eyebrow">Get in Touch</span>
+                <h2>Questions, Catering, or Custom Roasts?</h2>
+                <p>
+                    Planning an event, looking for wholesale roasted beans, or have feedback on your latest cup? Send our roastery team a direct message and we will reply promptly.
+                </p>
+
+                <div class="contact-details-list">
+                    <div class="contact-detail-item">
+                        <span class="contact-detail-icon">📍</span>
+                        <div>
+                            <strong>Flagship Espresso Bar</strong>
+                            <span>Street 14, Block C, Gulberg III</span>
+                        </div>
+                    </div>
+                    <div class="contact-detail-item">
+                        <span class="contact-detail-icon">📞</span>
+                        <div>
+                            <strong>Direct Barista Desk</strong>
+                            <span>+92 300 123 4567</span>
+                        </div>
+                    </div>
+                    <div class="contact-detail-item">
+                        <span class="contact-detail-icon">✉️</span>
+                        <div>
+                            <strong>Roastery Email</strong>
+                            <span>hello@brewhaven.com</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-form-card">
+                <h3>Send Us a Message</h3>
+                <p class="contact-form-subtitle">Messages are delivered straight to the Brew Haven Admin Dashboard.</p>
+
+                <form id="contact-form" novalidate>
+                    <div class="form-group">
+                        <label for="contact-name">Your Name <span class="required-star">*</span></label>
+                        <input id="contact-name" name="name" type="text" placeholder="e.g. Sara Khan" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contact-email">Email Address <span class="required-star">*</span></label>
+                        <input id="contact-email" name="email" type="email" placeholder="e.g. sara@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contact-message">Message <span class="required-star">*</span></label>
+                        <textarea id="contact-message" name="message" rows="4" placeholder="Tell us how we can help..." required></textarea>
+                    </div>
+
+                    <div id="contact-feedback" class="checkout-feedback hidden" role="status"></div>
+
+                    <button type="submit" id="contact-submit-btn" class="btn btn-login">
+                        Send Message to Roastery
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. ADMIN LOGIN SECTION -->
     <section id="admin-login" class="admin-login-section">
         <div class="login-card">
             <h2>Admin Portal</h2>
@@ -193,7 +266,8 @@
                         <li><a href="#home">Customer Portal</a></li>
                         <li><a href="#menu">Signature Menu</a></li>
                         <li><a href="#about">Our Roastery Story</a></li>
-                        <li><a href="#admin-login">Staff &amp; Admin Portal</a></li>
+                        <li><a href="#contact">Contact Us</a></li>
+                        <li><a href="admin.html">Staff &amp; Admin Portal</a></li>
                     </ul>
                 </div>
 

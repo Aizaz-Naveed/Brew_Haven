@@ -13,8 +13,9 @@
 
 ## ✨ Key Features
 
-- **Dynamic Storefront:** A beautifully designed, boutique-style menu that loads coffee items and categories directly from the cloud.
+- **Dynamic Storefront & Category Filtering:** A beautifully designed, boutique-style menu that loads coffee items and dynamic category filter pills directly from Supabase, automatically reflecting real-time **Available / Sold Out** stock states.
 - **Smart Checkout System:** A seamless modal checkout with live price calculation, supporting both In-Store Pickup and Express Delivery.
+- **Customer Contact Form:** Integrated storefront Contact Us section that delivers customer inquiries directly to Supabase `contact_messages` and the Admin Dashboard inbox.
 - **Secure Admin Portal:** A protected login page using Supabase Auth.
 - **Live Admin Dashboard (Roastery Command Center):**
   - **Order Management:** Search orders, filter by status or fulfillment mode, update order statuses (Pending → Preparing → Ready → Completed → Cancelled), print barista kitchen tickets, export orders to CSV, and delete cancelled/test orders.
