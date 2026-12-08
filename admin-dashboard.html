@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Roastery Dashboard — Brew Haven Admin</title>
+    <title>Roastery Command Center — Brew Haven Admin</title>
 
     <!-- Google Fonts: Playfair Display & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@
                     <span class="logo-mark">☕</span>
                     <div>
                         Brew Haven
-                        <span class="logo-sub">Admin Dashboard</span>
+                        <span class="logo-sub">Admin Command Center</span>
                     </div>
                 </a>
                 <span class="live-status-pill">
@@ -45,30 +45,26 @@
 
     <!-- 2. MAIN DASHBOARD CONTENT -->
     <main class="dashboard-main container">
-        <!-- Dashboard Summary Header & Metrics -->
+
+        <!-- KPI Stat Overview -->
         <section class="dashboard-header-section">
             <div class="dashboard-title-row">
                 <div>
-                    <span class="section-eyebrow">Order Fulfillment Queue</span>
-                    <h1>Incoming Cafe Orders</h1>
-                    <p class="dashboard-subtitle">Monitor real-time Pick Up and Express Delivery orders and update barista preparation status.</p>
+                    <span class="section-eyebrow">Operations Overview</span>
+                    <h1>Roastery Management Suite</h1>
+                    <p class="dashboard-subtitle">Manage live orders, curate menu products &amp; categories, review sales insights, and handle customer messages.</p>
                 </div>
                 <div class="dashboard-controls">
-                    <select id="status-filter" class="dashboard-filter-select" aria-label="Filter orders by status">
-                        <option value="all">All Statuses</option>
-                        <option value="pending">Pending</option>
-                        <option value="preparing">Preparing</option>
-                        <option value="ready">Ready</option>
-                        <option value="completed">Completed</option>
-                        <option value="cancelled">Cancelled</option>
-                    </select>
-                    <button type="button" id="refresh-orders-btn" class="btn btn-refresh">
-                        &#x21bb; Refresh Orders
+                    <button type="button" id="quick-add-product-btn" class="btn btn-add-primary">
+                        + Add New Product
+                    </button>
+                    <button type="button" id="refresh-all-btn" class="btn btn-refresh">
+                        &#x21bb; Sync All Data
                     </button>
                 </div>
             </div>
 
-            <!-- KPI Stat Cards -->
+            <!-- Expanded KPI Stat Cards -->
             <div class="dashboard-kpi-grid">
                 <div class="kpi-card">
                     <span class="kpi-label">Total Orders</span>
@@ -79,28 +75,296 @@
                     <strong id="kpi-active-orders" class="kpi-value">0</strong>
                 </div>
                 <div class="kpi-card kpi-completed">
-                    <span class="kpi-label">Completed</span>
+                    <span class="kpi-label">Completed Orders</span>
                     <strong id="kpi-completed-orders" class="kpi-value">0</strong>
                 </div>
                 <div class="kpi-card kpi-revenue">
                     <span class="kpi-label">Total Revenue</span>
                     <strong id="kpi-total-revenue" class="kpi-value">Rs. 0</strong>
                 </div>
-            </div>
-        </section>
-
-        <!-- Orders Table / Cards Section -->
-        <section class="orders-panel">
-            <div id="orders-container" class="orders-table-wrapper">
-                <div class="menu-state-box">
-                    <div class="spinner"></div>
-                    <p>Loading incoming orders from Supabase...</p>
+                <div class="kpi-card kpi-aov">
+                    <span class="kpi-label">Avg. Order Value</span>
+                    <strong id="kpi-avg-order" class="kpi-value">Rs. 0</strong>
+                </div>
+                <div class="kpi-card kpi-menu">
+                    <span class="kpi-label">Active Menu Items</span>
+                    <strong id="kpi-menu-count" class="kpi-value">0</strong>
                 </div>
             </div>
         </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="admin-tabs-bar" role="tablist" aria-label="Admin Dashboard Sections">
+            <button type="button" class="admin-tab-btn active" data-tab="orders" role="tab" aria-selected="true">
+                📦 Orders <span id="tab-badge-orders" class="tab-count-badge">0</span>
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="products" role="tab" aria-selected="false">
+                ☕ Menu Products <span id="tab-badge-products" class="tab-count-badge">0</span>
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="categories" role="tab" aria-selected="false">
+                🏷️ Categories <span id="tab-badge-categories" class="tab-count-badge">0</span>
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="analytics" role="tab" aria-selected="false">
+                📊 Sales Analytics
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="messages" role="tab" aria-selected="false">
+                ✉️ Messages <span id="tab-badge-messages" class="tab-count-badge">0</span>
+            </button>
+        </nav>
+
+        <!-- ==========================================================
+             TAB 1: INCOMING ORDERS
+             ========================================================== -->
+        <section id="tab-panel-orders" class="admin-tab-panel active" role="tabpanel">
+            <div class="panel-toolbar">
+                <div class="toolbar-search-group">
+                    <input
+                        type="search"
+                        id="order-search-input"
+                        class="admin-search-input"
+                        placeholder="Search by customer, phone, or #Order ID..."
+                        aria-label="Search orders"
+                    >
+                    <select id="status-filter" class="dashboard-filter-select" aria-label="Filter orders by status">
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="preparing">Preparing</option>
+                        <option value="ready">Ready</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <select id="type-filter" class="dashboard-filter-select" aria-label="Filter orders by fulfillment type">
+                        <option value="all">All Types</option>
+                        <option value="pickup">In-Store Pick Up</option>
+                        <option value="delivery">Express Delivery</option>
+                    </select>
+                </div>
+
+                <div class="toolbar-action-group">
+                    <button type="button" id="export-csv-btn" class="btn btn-toolbar-secondary">
+                        ⬇ Export CSV
+                    </button>
+                    <button type="button" id="refresh-orders-btn" class="btn btn-refresh">
+                        &#x21bb; Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="orders-panel">
+                <div id="orders-container" class="orders-table-wrapper">
+                    <div class="menu-state-box">
+                        <div class="spinner"></div>
+                        <p>Loading incoming orders from Supabase...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             TAB 2: MENU PRODUCTS MANAGEMENT (Add / Edit / Toggle / Delete)
+             ========================================================== -->
+        <section id="tab-panel-products" class="admin-tab-panel hidden" role="tabpanel">
+            <div class="panel-toolbar">
+                <div class="toolbar-search-group">
+                    <input
+                        type="search"
+                        id="product-search-input"
+                        class="admin-search-input"
+                        placeholder="Search products by name or description..."
+                        aria-label="Search products"
+                    >
+                    <select id="product-category-filter" class="dashboard-filter-select" aria-label="Filter products by category">
+                        <option value="all">All Categories</option>
+                    </select>
+                    <select id="product-availability-filter" class="dashboard-filter-select" aria-label="Filter products by availability">
+                        <option value="all">All Availability</option>
+                        <option value="available">Available Only</option>
+                        <option value="unavailable">Sold Out Only</option>
+                    </select>
+                </div>
+
+                <div class="toolbar-action-group">
+                    <button type="button" id="open-add-product-btn" class="btn btn-add-primary">
+                        + Add New Product
+                    </button>
+                </div>
+            </div>
+
+            <div class="orders-panel">
+                <div id="products-container" class="orders-table-wrapper">
+                    <div class="menu-state-box">
+                        <div class="spinner"></div>
+                        <p>Loading menu products from Supabase...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             TAB 3: CATEGORIES MANAGEMENT
+             ========================================================== -->
+        <section id="tab-panel-categories" class="admin-tab-panel hidden" role="tabpanel">
+            <div class="categories-layout">
+                <!-- Add Category Card -->
+                <div class="admin-card-panel">
+                    <h3>Add Menu Category</h3>
+                    <p class="panel-desc">Organize beverages and bakery offerings into clear storefront categories.</p>
+
+                    <form id="add-category-form" class="stacked-admin-form">
+                        <div class="form-group">
+                            <label for="category-name-input">Category Name <span class="required-star">*</span></label>
+                            <input
+                                type="text"
+                                id="category-name-input"
+                                placeholder="e.g. Signature Iced Lattes"
+                                required
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="category-order-input">Display Order</label>
+                            <input
+                                type="number"
+                                id="category-order-input"
+                                value="1"
+                                min="0"
+                                max="99"
+                            >
+                        </div>
+                        <button type="submit" id="submit-category-btn" class="btn btn-add-primary full-width">
+                            + Create Category
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Existing Categories List -->
+                <div class="orders-panel">
+                    <div id="categories-container" class="orders-table-wrapper">
+                        <div class="menu-state-box">
+                            <div class="spinner"></div>
+                            <p>Loading categories from Supabase...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             TAB 4: SALES ANALYTICS & INSIGHTS
+             ========================================================== -->
+        <section id="tab-panel-analytics" class="admin-tab-panel hidden" role="tabpanel">
+            <div id="analytics-container" class="analytics-grid">
+                <div class="menu-state-box">
+                    <div class="spinner"></div>
+                    <p>Crunching roastery sales analytics...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             TAB 5: CUSTOMER CONTACT MESSAGES
+             ========================================================== -->
+        <section id="tab-panel-messages" class="admin-tab-panel hidden" role="tabpanel">
+            <div class="panel-toolbar">
+                <div>
+                    <h3 class="toolbar-heading">Customer Inquiries</h3>
+                </div>
+                <div class="toolbar-action-group">
+                    <button type="button" id="refresh-messages-btn" class="btn btn-refresh">
+                        &#x21bb; Refresh Messages
+                    </button>
+                </div>
+            </div>
+
+            <div class="orders-panel">
+                <div id="messages-container" class="orders-table-wrapper">
+                    <div class="menu-state-box">
+                        <div class="spinner"></div>
+                        <p>Loading customer messages...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <!-- 3. TOAST NOTIFICATION CONTAINER -->
+    <!-- 3. ADD / EDIT PRODUCT MODAL -->
+    <div id="product-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+        <div class="modal-card">
+            <button type="button" id="close-product-modal-btn" class="modal-close-btn" aria-label="Close product modal">&times;</button>
+
+            <div class="modal-header">
+                <span class="section-eyebrow">Menu Catalog Manager</span>
+                <h2 id="product-modal-title">Add New Product</h2>
+            </div>
+
+            <!-- Live Image Preview Strip -->
+            <div class="product-preview-strip">
+                <img
+                    id="product-image-preview"
+                    src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80"
+                    alt="Product preview"
+                    class="product-preview-thumb"
+                >
+                <div class="product-preview-info">
+                    <span class="banner-label">Storefront Card Preview</span>
+                    <strong id="preview-product-name">New Coffee Creation</strong>
+                    <span id="preview-product-price" class="preview-price-tag">Rs. 350</span>
+                </div>
+            </div>
+
+            <form id="product-form" novalidate>
+                <input type="hidden" id="product-edit-id" value="">
+
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label for="product-name">Product Name <span class="required-star">*</span></label>
+                        <input type="text" id="product-name" placeholder="e.g. Caramel Macchiato" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product-price">Price (PKR) <span class="required-star">*</span></label>
+                        <input type="number" id="product-price" min="0" step="1" placeholder="e.g. 420" required>
+                    </div>
+                </div>
+
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label for="product-category">Category</label>
+                        <select id="product-category">
+                            <option value="">Uncategorized</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product-available">Availability Status</label>
+                        <select id="product-available">
+                            <option value="true">Available Now (In Stock)</option>
+                            <option value="false">Sold Out (Hidden/Disabled)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-description">Tasting Notes / Description</label>
+                    <textarea id="product-description" rows="3" placeholder="Rich double espresso layered with velvety steamed milk and house-made salted caramel..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-image-url">Image URL (Optional — Leave blank for curated Unsplash fallback)</label>
+                    <input type="url" id="product-image-url" placeholder="https://images.unsplash.com/photo-...">
+                </div>
+
+                <div id="product-form-feedback" class="checkout-feedback hidden" role="status"></div>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancel-product-modal-btn" class="btn btn-modal-cancel">Cancel</button>
+                    <button type="submit" id="save-product-btn" class="btn btn-modal-submit">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. TOAST NOTIFICATION CONTAINER -->
     <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
 
     <!-- Scripts -->

@@ -16,7 +16,12 @@
 - **Dynamic Storefront:** A beautifully designed, boutique-style menu that loads coffee items and categories directly from the cloud.
 - **Smart Checkout System:** A seamless modal checkout with live price calculation, supporting both In-Store Pickup and Express Delivery.
 - **Secure Admin Portal:** A protected login page using Supabase Auth.
-- **Live Admin Dashboard:** Cafe owners can view incoming orders, track revenue via KPI cards, update order statuses (Pending → Preparing → Completed), and delete cancelled/test orders.
+- **Live Admin Dashboard (Roastery Command Center):**
+  - **Order Management:** Search orders, filter by status or fulfillment mode, update order statuses (Pending → Preparing → Ready → Completed → Cancelled), print barista kitchen tickets, export orders to CSV, and delete cancelled/test orders.
+  - **Menu Product Management:** Add new products with live storefront card preview, edit product pricing/details/images, toggle one-click **Available / Sold Out** stock status, and delete menu items.
+  - **Category Management:** Create and delete menu categories with auto-generated slugs and display order.
+  - **Sales Analytics:** View top-selling beverages by revenue, In-Store Pick Up vs. Express Delivery channel split, Average Order Value (AOV), and status breakdowns.
+  - **Messages Inbox:** Read, mark as read/unread, and delete customer inquiries from `contact_messages`.
 - **Row Level Security (RLS):** Database-level security ensuring customers can only insert orders, while only authenticated admins can read, update, and modify them.
 
 ---
